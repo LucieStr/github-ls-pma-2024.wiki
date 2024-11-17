@@ -266,7 +266,205 @@ val allUsers = userDao.getAllUsers()
 
 
 ## Content Providers
+Content Providers v Androidu jsou komponenty, které umožňují aplikacím sdílet data s jinými aplikacemi. Jsou ideální pro poskytování dat mezi různými aplikacemi nebo mezi různými částmi jedné aplikace. Používají URI (Uniform Resource Identifiers) k identifikaci dat, které aplikace chtějí sdílet nebo načíst.
+
+### Důležité informace:
+### Definice Content Provideru:
+
+Content Provider je definován třídou, která rozšiřuje ContentProvider.
+
+Musí implementovat metody pro vkládání, aktualizaci, načítání a mazání dat.
+```
+class MyContentProvider : ContentProvider() {
+    companion object {
+        const val AUTHORITY = "com.example.myprovider"
+        val CONTENT_URI: Uri = Uri.parse("content://$AUTHORITY/mytable")
+    }
+
+    private lateinit var dbHelper: MyDatabaseHelper
+
+    override fun onCreate(): Boolean {
+        dbHelper = MyDatabaseHelper(context!!)
+        return true
+    }
+
+    override fun query(
+        uri: Uri, projection: Array<String>?, selection: String?,
+        selectionArgs: Array<String>?, sortOrder: String?
+    ): Cursor? {
+        val db = dbHelper.readableDatabase
+        return db.query("mytable", projection, selection, selectionArgs, null, null, sortOrder)
+    }
+
+    override fun insert(uri: Uri, values: ContentValues?): Uri? {
+        val db = dbHelper.writableDatabase
+        val id = db.insert("mytable", null, values)
+        return ContentUris.withAppendedId(CONTENT_URI, id)
+    }
+
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int {
+        val db = dbHelper.writableDatabase
+        return db.update("mytable", values, selection, selectionArgs)
+    }
+
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int {
+        val db = dbHelper.writableDatabase
+        return db.delete("mytable", selection, selectionArgs)
+    }
+
+    override fun getType(uri: Uri): String? {
+        return when (uriMatcher.match(uri)) {
+            URI_CODE -> "vnd.android.cursor.dir/vnd.$AUTHORITY.mytable"
+            else -> throw IllegalArgumentException("Unknown URI: $uri")
+        }
+    }
+}
+```
+
+### URI a kontrakt:
+
+Každý Content Provider je identifikován pomocí URI.
+
+Obvykle se používá třída Contract, která definuje konstanty pro názvy URI a sloupců.
+```
+object MyContract {
+    const val AUTHORITY = "com.example.myprovider"
+    val CONTENT_URI: Uri = Uri.parse("content://$AUTHORITY/mytable")
+
+    object MyTable {
+        const val TABLE_NAME = "mytable"
+        const val COLUMN_ID = "id"
+        const val COLUMN_NAME = "name"
+    }
+}
+```
+
+### Zabezpečení a oprávnění:
+
+Pro přístup k datům Content Provideru mohou být definována oprávnění.
+
+Použití:
+```
+val contentValues = ContentValues().apply {
+    put(MyContract.MyTable.COLUMN_NAME, "Sample Name")
+}
+val uri = contentResolver.insert(MyContract.CONTENT_URI, contentValues)
+
+val cursor = contentResolver.query(MyContract.CONTENT_URI, null, null, null, null)
+cursor?.let {
+    while (it.moveToNext()) {
+        val name = it.getString(it.getColumnIndexOrThrow(MyContract.MyTable.COLUMN_NAME))
+        println(name)
+    }
+    it.close()
+}
+```
 
 ## DataStore
+DataStore je moderní a výkonné úložiště pro ukládání dat v Androidu, které nahrazuje tradiční SharedPreferences. DataStore poskytuje lepší výkon, jednodušší API a je navrženo pro asynchronní operace, čímž minimalizuje potenciální blokování hlavního vlákna.
+
+### Důležité informace:
+### Typy DataStore:
+
+Proto DataStore: Ukládá strukturovaná data ve formátu Protocol Buffers.
+```
+// Vytvoření Proto DataStore
+val Context.protoDataStore: DataStore<UserPreferences> by dataStore(
+    fileName = "user_prefs.pb",
+    serializer = UserPreferencesSerializer
+)
+
+// Definice Protobuf zprávy a Serializeru
+message UserPreferences {
+    string example_field = 1;
+}
+
+// Serializer
+object UserPreferencesSerializer : Serializer<UserPreferences> {
+    override val defaultValue: UserPreferences = UserPreferences.getDefaultInstance()
+    override suspend fun readFrom(input: InputStream): UserPreferences {
+        return UserPreferences.parseFrom(input)
+    }
+    override suspend fun writeTo(t: UserPreferences, output: OutputStream) {
+        t.writeTo(output)
+    }
+}
+
+// Uložení hodnoty
+suspend fun saveToProtoDataStore(context: Context, value: String) {
+    context.protoDataStore.updateData { preferences ->
+        preferences.toBuilder().setExampleField(value).build()
+    }
+}
+
+// Načtení hodnoty
+suspend fun readFromProtoDataStore(context: Context): String {
+    val preferences = context.protoDataStore.data.first()
+    return preferences.exampleField
+}
+```
+
+Preferences DataStore: Ukládá jednoduché páry klíč-hodnota podobně jako SharedPreferences.
+```
+// Vytvoření Preferences DataStore
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+// Definice klíčů
+val EXAMPLE_KEY = stringPreferencesKey("example_key")
+
+// Uložení hodnoty
+suspend fun saveToDataStore(context: Context, value: String) {
+    context.dataStore.edit { preferences ->
+        preferences[EXAMPLE_KEY] = value
+    }
+}
+
+// Načtení hodnoty
+suspend fun readFromDataStore(context: Context): String? {
+    val preferences = context.dataStore.data.first()
+    return preferences[EXAMPLE_KEY]
+}
+```
+
+
+### Vytvoření DataStore:
+
+Použití DataStoreFactory pro vytvoření instancí DataStore.
+
+DataStore je konfigurováno pomocí kontextu aplikace a názvu souboru.
+
+### Uložení a načítání dat:
+
+Operace jsou asynchronní pomocí Kotlin coroutines.
+
+K uložení a načítání dat se používají suspend funkce.
+
 
 ## Cloud-based storage
+Cloudové úložiště umožňuje ukládání dat na vzdálené servery, které jsou přístupné přes internet, což poskytuje škálovatelnost, redundanci a snadný přístup. To je zvláště užitečné pro mobilní aplikace, protože umožňuje synchronizaci dat napříč více zařízeními a uživateli. Zde jsou některá populární cloudová úložiště spolu s příklady v Kotlinu:
+
+Firebase Cloud Firestore
+Firestore je flexibilní a škálovatelná databáze pro mobilní, webový a serverový vývoj od Firebase a Google Cloud Platform.
+
+### Přidání zavislostí
+```
+dependencies {
+    implementation 'com.google.cloud:google-cloud-storage:1.113.16'
+}
+```
+### Uložení a načtení dat
+```
+val storage = StorageOptions.getDefaultInstance().service
+val bucketName = "my-bucket"
+val objectName = "my-object"
+
+// Uložení dat
+val blobId = BlobId.of(bucketName, objectName)
+val blobInfo = BlobInfo.newBuilder(blobId).build()
+storage.create(blobInfo, "Hello, Cloud Storage!".toByteArray())
+
+// Načtení dat
+val blob = storage.get(BlobId.of(bucketName, objectName))
+val content = String(blob.getContent())
+Log.d(TAG, content)
+```
