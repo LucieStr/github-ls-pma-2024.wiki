@@ -238,11 +238,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        viewWishesButton.setOnClickListener {
-            val intent = Intent(this, ViewWishesActivity::class.java)
-            startActivity(intent)
-        }
-    }
 
     private fun saveWishToFile(wish: String, senderName: String) {
         try {
@@ -420,4 +415,12 @@ class ViewWishesActivity : AppCompatActivity() {
         }
     }
 }
+```
+Přidejte do **MainActivity.kt** aktivitu ViewWishesActivity, která načte a zobrazí obsah souboru prani.txt.
+```
+        viewWishesButton.setOnClickListener {
+            val intent = Intent(this, ViewWishesActivity::class.java)
+            startActivity(intent)
+        }
+    }
 ```
