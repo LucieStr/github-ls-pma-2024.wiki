@@ -49,6 +49,8 @@ book.xml
     android:padding="8dp">
 
     <!-- Název knihy -->
+
+    <!-- Autor -->
     <TextView
         android:id="@+id/tvBookName"
         android:layout_width="0dp"
@@ -56,43 +58,57 @@ book.xml
         android:layout_marginEnd="8dp"
         android:text="Název"
         android:textSize="16sp"
+        app:layout_constraintBottom_toBottomOf="@id/cbBookTaken"
+        app:layout_constraintEnd_toStartOf="@id/cbBookTaken"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0" />
 
-    <!-- Autor -->
+    
     <TextView
         android:id="@+id/tvAutor"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Autor"
         android:textSize="16sp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintBottom_toBottomOf="@id/cbBookTaken"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- Žánr -->
     <TextView
         android:id="@+id/tvType"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="164dp"
         android:text="Žánr"
         android:textSize="16sp"
+        app:layout_constraintBottom_toBottomOf="@id/cbBookTaken"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="1.0" />
 
-    <!-- Místo -->
     <TextView
         android:id="@+id/tvPlace"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="56dp"
         android:text="Místo"
         android:textSize="16sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <CheckBox
+        android:id="@+id/cbBookTaken"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Zabraná"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        />
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-
 Library - data class 
     val id: String = "", // Identifikátor knihy (pro Firestore)
     var name: String = "" , // Název knihy
