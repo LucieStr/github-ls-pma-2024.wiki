@@ -1,4 +1,5 @@
 # Vánoční aplikace - android studio
+Aplikace, která zobrazuje vánoční obrázky, posílá přání, zobrazuje přání a umožňuje přání mazat.
 
 ## Gradle Scripts
 Do build.gradle.kts (Module:app) přidejte viewBinding.
