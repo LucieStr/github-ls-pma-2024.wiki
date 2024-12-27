@@ -93,3 +93,10 @@ book.xml
 </androidx.constraintlayout.widget.ConstraintLayout>
 
 
+Library - data class 
+    val id: String = "", // Identifikátor knihy (pro Firestore)
+    var name: String = "" , // Název knihy
+    var autor: String = "", //jméno autora
+    var place: String = "", //místo, kde se nachází kniha
+    var zanr: String = "" //žánr knihy
+
