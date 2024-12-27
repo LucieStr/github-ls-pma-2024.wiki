@@ -160,3 +160,42 @@ class MainActivity : AppCompatActivity() {
 }
 
 
+MainActivity
+
+    private fun showAddBookDialog() {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Přidat knihu")
+
+        val input = EditText(this)
+        input.hint = "Název knihy"
+        input.inputType = InputType.TYPE_CLASS_TEXT
+        builder.setView(input)
+
+        builder.setPositiveButton("Přidat") {_,_ ->
+            val bookName = input.text.toString()
+            if (bookName.isNotBlank()) {
+                addBook(bookName)
+            } else {
+                Toast.makeText(this, "Kniha nemůže být bez názvu", Toast.LENGTH_SHORT).show()
+            }
+
+        }
+        builder.setNegativeButton("Zrušit") { dialog, _ ->
+            dialog.cancel()
+        }
+
+        builder.show()
+        }
+
+    private fun addBook(name: String) {
+        val newBook = Library(
+            id = (books.size + 1).toString(),
+            name = name,
+            autor = "",
+            place = "",
+            isTaken = false,
+            type = ""
+        )
+        books.add(newBook)
+        bookList.notifyItemInserted(books.size - 1)
+    }
